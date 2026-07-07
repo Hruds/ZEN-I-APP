@@ -1,0 +1,16 @@
+{
+  "name": "zen-i-app",
+  "version": "1.0.0",
+  "description": "Zen i Social News Mobile App",
+  "main": "index.html",
+  "scripts": {
+    "prepare": "node -e \"const fs=require('fs'); fs.mkdirSync('www', {recursive:true}); fs.copyFileSync('index.html', 'www/index.html');\"",
+    "build": "node -e \"const fs=require('fs'); fs.mkdirSync('www', {recursive:true}); fs.copyFileSync('index.html', 'www/index.html');\"",
+    "sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}

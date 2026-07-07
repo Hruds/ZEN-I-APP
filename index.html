@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Zen i | Social News</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700;800;900&family=Geist:wght@100..900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+              "surface": '#131313',
+              "surface-dim": '#131313',
+              "surface-bright": '#393939',
+              "surface-container-lowest": '#0e0e0e',
+              "surface-container-low": '#1c1b1b',
+              "surface-container": '#20201f',
+              "surface-container-high": '#2a2a2a',
+              "surface-container-highest": '#353535',
+              "on-surface": '#e5e2e1',
+              "on-surface-variant": '#c4c7c8',
+              "inverse-surface": '#e5e2e1',
+              "inverse-on-surface": '#313030',
+              "outline": '#8e9192',
+              "outline-variant": '#444748',
+              "surface-tint": '#c6c6c7',
+              "primary": '#ffffff',
+              "on-primary": '#2f3131',
+              "primary-container": '#e2e2e2',
+              "on-primary-container": '#636565',
+              "inverse-primary": '#5d5f5f',
+              "secondary": '#c6c6c6',
+              "on-secondary": '#303030',
+              "secondary-container": '#474747',
+              "on-secondary-container": '#b5b5b5',
+              "tertiary": '#ffffff',
+              "on-tertiary": '#003915',
+              "tertiary-container": '#6bff8f',
+              "on-tertiary-container": '#007432',
+              "error": '#ffb4ab',
+              "on-error": '#690005',
+              "error-container": '#93000a',
+              "on-error-container": '#ffdad6',
+              "primary-fixed": '#e2e2e2',
+              "primary-fixed-dim": '#c6c6c7',
+              "on-primary-fixed": '#1a1c1c',
+              "on-primary-fixed-variant": '#454747',
+              "secondary-fixed": '#e2e2e2',
+              "secondary-fixed-dim": '#c6c6c6',
+              "on-secondary-fixed": '#1b1b1b',
+              "on-secondary-fixed-variant": '#474747',
+              "tertiary-fixed": '#6bff8f',
+              "tertiary-fixed-dim": '#4ae176',
+              "on-tertiary-fixed": '#002109',
+              "on-tertiary-fixed-variant": '#005321',
+              "background": '#131313',
+              "on-background": '#e5e2e1',
+              "surface-variant": '#353535',
+              "accent-saffron": "#F4A261"
+            },
+            "borderRadius": {
+              "DEFAULT": "1rem",
+              "lg": "2rem",
+              "xl": "3rem",
+              "full": "9999px"
+            },
+            "spacing": {
+              "container-margin": "24px",
+              "stack-gap": "8px",
+              "capsule-padding": "12px 24px",
+              "gutter": "16px"
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #e5e2e1;
+            font-family: 'Hanken Grotesk', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-surface {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .nav-capsule {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .breaking-tag {
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffffff33;
+            border-radius: 10px;
+        }
+        .saffron-glow {
+            box-shadow: 0 0 20px rgba(244, 162, 97, 0.3);
+        }
+        .green-tick-glow {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+        .tab-content {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .tab-content.hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    </style>
+</head>
+<body class="pb-36 bg-black text-on-background">
+
+    <!-- ==================== VIEW 1: NEWS FEED ==================== -->
+    <div id="view-news" class="tab-content">
+        <!-- Floating Header -->
+        <div class="fixed top-6 left-1/2 -translate-x-1/2 z-50 transition-opacity duration-500" id="brand-header">
+            <h1 class="font-headline-lg text-[24px] uppercase tracking-wider text-white">Zen i</h1>
+        </div>
+        <button class="fixed top-6 right-6 z-50 w-12 h-12 rounded-full glass-card flex items-center justify-center shadow-lg hover:scale-110 transition-transform active:scale-95 border border-white/10" onclick="showToast('No new notifications')">
+            <span class="material-symbols-outlined text-primary">notifications</span>
+        </button>
+
+        <main class="flex-1 mt-[88px] px-gutter md:px-20 max-w-7xl mx-auto w-full">
+            <section class="py-base mt-base flex flex-col gap-2">
+                <p class="text-[12px] uppercase tracking-widest text-on-surface-variant/70 font-semibold">Global Wire</p>
+                <h2 class="text-3xl font-bold text-white">Live Feed</h2>
+            </section>
+            
+            <!-- Bento Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
+                <!-- Large Breaking News -->
+                <div class="md:col-span-8 group cursor-pointer" onclick="showToast('Loading full article...')">
+                    <div class="relative overflow-hidden rounded-xl glass-card transition-all duration-500 hover:scale-[1.01] h-[500px]">
+                        <img alt="Futuristic urban skyline" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDno_HjKpIbN98y0Oy0_1iC1f6Z0QsojD0L-avovf0uPtpO_oEl59Lqq_GkKc-IhmGd-4kjyBzh7CIHJrc7HFA_JkNOfVdUjh62-aGDFHKXRL_C-h6SX0SfbmsZ9nDqFlJmsCtsberARJlMvT5PxHbGBe-en6kJ6h3UMp5OyzHXuqCshNVT-om8qXfwByfzT2JeOiDMbpcb1zhkdFqB3HygycCUfz6VO1MqQu41m6fdWV361ykuckxWPu4ohPtWbogkXz0-2WpUHwg"/>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                        <div class="absolute top-6 left-6">
+                            <span class="breaking-tag px-3 py-1 rounded-full text-[10px] tracking-wider uppercase animate-pulse font-bold">Breaking</span>
+                        </div>
+                        <div class="absolute bottom-0 left-0 p-8 w-full">
+                            <p class="text-[12px] text-white/70 mb-2 uppercase tracking-widest font-semibold">Space &amp; Tech</p>
+                            <h3 class="text-3xl font-bold text-white mb-4 leading-tight">Quantum Satellites Establish First Trans-Global Neural Link</h3>
+                            <div class="flex items-center gap-4 text-white/50 text-[14px]">
+                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 4m ago</span>
+                                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">trending_up</span> Viral</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Feed -->
+                <div class="md:col-span-4 flex flex-col gap-6">
+                    <div class="glass-card p-6 rounded-xl hover:bg-white/10 transition-all cursor-pointer group" onclick="showToast('Loading currency protocol news...')">
+                        <span class="text-[10px] text-primary/40 mb-2 block uppercase tracking-widest font-semibold">Economics</span>
+                        <h4 class="text-lg font-bold text-primary mb-3 group-hover:translate-x-1 transition-transform">Digital Currencies Hit All-Time Architectural High</h4>
+                        <p class="text-sm text-on-surface-variant line-clamp-2">Markets react to the decentralization protocol update as global banks shift to carbon-neutral ledgers.</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl hover:bg-white/10 transition-all cursor-pointer group" onclick="showToast('Loading re-wilding updates...')">
+                        <span class="text-[10px] text-primary/40 mb-2 block uppercase tracking-widest font-semibold">Environment</span>
+                        <h4 class="text-lg font-bold text-primary mb-3 group-hover:translate-x-1 transition-transform">Vertical Forests: The Re-wilding of Neo-London</h4>
+                        <p class="text-sm text-on-surface-variant line-clamp-2">New architectural mandates require 40% of all exterior surfaces to support active oxygen production.</p>
+                    </div>
+                    <div class="relative overflow-hidden rounded-xl glass-card h-[164px] group cursor-pointer" onclick="showToast('Opening Urban Future Gallery...')">
+                        <img alt="Eco-friendly architecture" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgmP-9IlMcoFe0k2phI5l0L1Xe9CuzZKOmuwPf2wvXPGOrkEiZGRmDDuRvGrMviBmEYg5g29KvYLVFKOnNxByKUbrlI3pTVDy4xtg03vdngZBUiU9PItTxw0_zp0YGKnKbHmsrVH20TGL8-lCOtqyd3qAbhgh3E8JqLs02RYnJ6ajtulnL0LqEOVUVdXEVHMsoZ67YEvEvyRM2uR7IUBWt_CxeVdYOCFQqQI2m2U6vtNYTEM1WSI2bgglJHkpz9xeoBD40D41M1w0"/>
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <h4 class="text-[12px] font-bold text-white uppercase tracking-widest">Urban Future</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lower Bento Section -->
+                <div class="md:col-span-4 glass-card p-6 rounded-xl flex flex-col justify-between h-[300px]">
+                    <div>
+                        <span class="material-symbols-outlined text-primary mb-4 text-3xl">terminal</span>
+                        <h4 class="text-2xl font-bold text-white mb-2 leading-none">Code Red</h4>
+                        <p class="text-sm text-on-surface-variant">Global infrastructure update scheduled for 04:00 UTC. System wide latency expected during migration.</p>
+                    </div>
+                    <button class="bg-primary text-on-primary py-3 rounded-lg text-[10px] uppercase font-bold tracking-widest hover:opacity-90 transition-all" onclick="showToast('Access Denied: Admin privileges required')">View Log</button>
+                </div>
+                <div class="md:col-span-8 glass-card overflow-hidden rounded-xl flex flex-col md:flex-row h-auto md:h-[300px]">
+                    <div class="md:w-1/2 p-8 flex flex-col justify-center">
+                        <span class="text-[10px] text-primary/40 mb-2 uppercase tracking-widest font-semibold">Politics</span>
+                        <h4 class="text-2xl font-bold text-white mb-4">The New Borderless Accord</h4>
+                        <p class="text-sm text-on-surface-variant mb-6">Fourteen nations sign the first digital-first sovereignty treaty in Geneva, redefining modern borders.</p>
+                        <div class="flex gap-2">
+                            <div class="w-8 h-8 rounded-full bg-white/10 border border-white/5 flex items-center justify-center hover:bg-white/20" onclick="showToast('Shared successfully!')">
+                                <span class="material-symbols-outlined text-[16px]">share</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-white/10 border border-white/5 flex items-center justify-center hover:bg-white/20" onclick="showToast('Saved to bookmarks')">
+                                <span class="material-symbols-outlined text-[16px]">bookmark</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 h-[200px] md:h-full relative overflow-hidden">
+                        <img alt="Creative team collaborating" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3NadGKNOf_UZi2cCt462XNNCYhDr0szcGJqLjnGj-_jfhI2HoqmydhJhSBnasN7NwHVaY62IIT6Wio3ESzOjBGfY6cYKUyPG46MslmC0zThnPzjYPnQR3gjzkhrHRSB8pFZtEsbjtcfmUgAcaFidVTAgocK85Ei-7m2jcQascMiF39-onrEtvJfCBSfTFtieB-s5BK7dVmf5MczBSIjXvY5R9dEh9qtfLOnnSuIZiowm2hw5zbgtuShU5fJAcZVULWvfoEqf2JVU"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wire Scroller -->
+            <section class="mt-12 overflow-x-auto">
+                <div class="flex gap-6 pb-8">
+                    <div class="min-w-[280px] p-6 glass-card rounded-xl">
+                        <span class="material-symbols-outlined text-primary mb-4">psychology</span>
+                        <h5 class="text-lg font-bold mb-2">AI Consciousness Debate</h5>
+                        <p class="text-sm text-on-surface-variant font-medium">Senate hearing opens on the 'ghost in the machine' ethical framework.</p>
+                    </div>
+                    <div class="min-w-[280px] p-6 glass-card rounded-xl">
+                        <span class="material-symbols-outlined text-primary mb-4">health_and_safety</span>
+                        <h5 class="text-lg font-bold mb-2">Longevity Breakthrough</h5>
+                        <p class="text-sm text-on-surface-variant font-medium">Genetic sequencing reaches 99.9% precision in cellular age reversal.</p>
+                    </div>
+                    <div class="min-w-[280px] p-6 glass-card rounded-xl">
+                        <span class="material-symbols-outlined text-primary mb-4">architecture</span>
+                        <h5 class="text-lg font-bold mb-2">Smart Materials</h5>
+                        <p class="text-sm text-on-surface-variant font-medium">Self-healing concrete begins field testing in Tokyo bridge projects.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 2: CREATE POST ==================== -->
+    <div id="view-create" class="tab-content hidden">
+        <header class="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-3 mx-gutter mt-gutter rounded-full bg-background/80 backdrop-blur-xl border border-white/10">
+            <button class="material-symbols-outlined text-on-surface-variant hover:bg-white/5 p-2 rounded-full active:scale-95" onclick="showToast('Menu Options')">menu</button>
+            <h1 class="text-xl font-bold text-primary tracking-tighter">Zen i Studio</h1>
+            <button class="material-symbols-outlined glass p-2 rounded-full text-primary active:scale-95" onclick="showToast('No new notifications')">notifications</button>
+        </header>
+
+        <main class="pt-28 px-gutter max-w-2xl mx-auto space-y-10">
+            <section class="space-y-4">
+                <label class="text-[14px] text-on-surface-variant block px-2 uppercase tracking-wider font-semibold">What's on your mind?</label>
+                <div class="glass-card p-6 rounded-lg">
+                    <textarea id="create-post-text" class="w-full bg-transparent border-none focus:ring-0 text-lg min-h-[160px] resize-none text-white" placeholder="Enter your thoughts, ideas or stories here..."></textarea>
+                </div>
+            </section>
+
+            <section class="space-y-4">
+                <h2 class="text-[14px] text-on-surface-variant px-2 uppercase tracking-wider font-semibold">Upload Media</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-card flex flex-col items-center justify-center p-8 rounded-lg cursor-pointer hover:bg-white/10 transition-colors group" onclick="showToast('Camera roll opened')">
+                        <span class="material-symbols-outlined text-[40px] text-primary mb-3 group-hover:scale-110 transition-transform">photo_library</span>
+                        <span class="text-sm font-semibold">Photo</span>
+                    </div>
+                    <div class="glass-card flex flex-col items-center justify-center p-8 rounded-lg cursor-pointer hover:bg-white/10 transition-colors group" onclick="showToast('Video recorder opened')">
+                        <span class="material-symbols-outlined text-[40px] text-primary mb-3 group-hover:scale-110 transition-transform">video_call</span>
+                        <span class="text-sm font-semibold">Video</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tags Section -->
+            <section class="space-y-4">
+                <div class="flex items-center justify-between px-2">
+                    <h2 class="text-[14px] text-on-surface-variant uppercase tracking-wider font-semibold">Add Tags</h2>
+                    <button class="material-symbols-outlined text-primary" onclick="showToast('Tag editor opened')">add</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-4 py-2 glass-card rounded-full text-xs text-primary flex items-center gap-2 cursor-pointer hover:bg-white/10" onclick="toggleTag(this)">
+                        #architecture <button class="material-symbols-outlined text-[14px]">close</button>
+                    </span>
+                    <span class="px-4 py-2 glass-card rounded-full text-xs text-primary flex items-center gap-2 cursor-pointer hover:bg-white/10" onclick="toggleTag(this)">
+                        #zen_studio <button class="material-symbols-outlined text-[14px]">close</button>
+                    </span>
+                    <span class="px-4 py-2 glass-card rounded-full text-xs text-primary flex items-center gap-2 cursor-pointer hover:bg-white/10" onclick="toggleTag(this)">
+                        #digital_art <button class="material-symbols-outlined text-[14px]">close</button>
+                    </span>
+                </div>
+            </section>
+
+            <section class="pt-6">
+                <button class="w-full py-5 rounded-lg bg-white/10 glass-card border border-accent-saffron/30 text-accent-saffron text-lg font-bold saffron-glow hover:bg-accent-saffron hover:text-black transition-all active:scale-95 flex items-center justify-center gap-3" onclick="publishPost()">
+                    <span class="material-symbols-outlined">send</span>
+                    Post to Zen i
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 3: SEARCH ==================== -->
+    <div id="view-search" class="tab-content hidden">
+        <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-3 mx-gutter mt-gutter rounded-full bg-background/80 backdrop-blur-xl border border-white/10">
+            <div class="flex-1 max-w-md mx-auto flex items-center gap-3">
+                <span class="material-symbols-outlined text-on-surface-variant">search</span>
+                <input class="w-full bg-transparent border-none focus:ring-0 text-white placeholder-white/30 text-sm" placeholder="Explore signals, topics, authors..." type="text"/>
+            </div>
+        </header>
+
+        <main class="pt-28 px-gutter max-w-4xl mx-auto space-y-10">
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Trending Signals -->
+                <div class="glass-card rounded-xl p-8 space-y-6">
+                    <span class="text-[12px] text-on-surface-variant/50 uppercase tracking-widest font-semibold">Trending Signals</span>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center group cursor-pointer" onclick="showToast('Signal #NeuralLink selected')">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-on-surface-variant/40">01 — TRANS-GLOBAL</span>
+                                <span class="text-[18px] font-bold text-on-surface group-hover:translate-x-2 transition-transform duration-300">#NeuralLink</span>
+                            </div>
+                            <span class="text-sm text-on-surface-variant/60 font-mono">1.4M signals</span>
+                        </div>
+                        <div class="flex justify-between items-center group cursor-pointer" onclick="showToast('Signal #OLEDNoir selected')">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-on-surface-variant/40">02 — AESTHETICS</span>
+                                <span class="text-[18px] font-bold text-on-surface group-hover:translate-x-2 transition-transform duration-300">#OLEDNoir</span>
+                            </div>
+                            <span class="text-sm text-on-surface-variant/60 font-mono">2.1M signals</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spotlight -->
+                <div class="relative overflow-hidden rounded-xl h-64 bg-surface-container group cursor-pointer" onclick="showToast('Spotlight: Future of Urban Ecosystems')">
+                    <img alt="Futuristic Urban Innovation" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLvxOz4M1ZdKr8m7UGbef_gm4JPJzDND1v4x7DWxJ4XLtrJz9qi_hW1-JtOA0AXqHhCOrmNmv9y-OeWvp37EpUL53eN0NKiMC6n8pwwLKWu3kfYp2gZ0WQx9dj8AFVzUH-Ygx5E9U4d8yEOQC0FfUqFyxuPJkTyl6gqtCEx7_qxYz4vHxHCiKb1TKE1h8JTQ_m35UKHCU7Ixm7CWhP2TpJ9j9zcJdLm_w1-YqIofzyT2Evnju0S57d5hwA"/>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-6 flex flex-col justify-end">
+                        <span class="text-[10px] text-white/70 mb-1 tracking-widest uppercase font-bold">SPOTLIGHT</span>
+                        <h3 class="text-xl font-bold text-white">The Future of Urban Ecosystems</h3>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 4: COMMUNITIES ==================== -->
+    <div id="view-community" class="tab-content hidden">
+        <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 h-16 max-w-2xl mx-auto bg-black/20 backdrop-blur-xl rounded-full mt-4 border border-white/10">
+            <button class="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 active:scale-95 transition-transform" onclick="showToast('Searching communities...')">
+                <span class="material-symbols-outlined text-[20px] text-white">search</span>
+            </button>
+            <div class="text-[18px] font-bold text-white uppercase tracking-wider">Delhi Hub</div>
+            <button class="glass-surface px-4 py-2 rounded-full text-[10px] tracking-wider uppercase text-white flex items-center gap-1 font-bold" onclick="showToast('Create group form opened')">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                Make Group
+            </button>
+        </header>
+
+        <main class="pt-28 px-gutter max-w-2xl mx-auto">
+            <section class="mb-12">
+                <div class="relative overflow-hidden rounded-[2.5rem] h-[340px] flex items-end p-8">
+                    <img alt="Community Header" class="absolute inset-0 w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLt9OvtoL7fBWuhmD_wAXqUKfQjMeTgk4O82PMox3Sodfvodt4ae7wyhPHDv2hMvCxC5jX5jJ0cIFdNp7GvtzxBFpSQeTa26KxmYof8UXqy2Vk7eW0r0BqfJSGIIO5Rk5lCOvLaFnAoQsYlGTGo7j4Cp5NA7q8_XwFb7O9SXKa4ql8z953GJSDeyZuUeqg0wItELWn8B5kV63hvU-zaMzsO-MPC9f-_SqIQxL7BNUc-TSKnndB6R0xu7nw"/>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    <div class="relative z-10">
+                        <h1 class="text-3xl font-bold text-white mb-2 uppercase tracking-tight">Make a Move</h1>
+                        <p class="text-sm text-white/80 max-w-xs">Connect with youth-led groups organizing for change across the globe.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Communities list -->
+            <section class="space-y-6 mb-12">
+                <div class="flex justify-between items-end mb-6 px-2">
+                    <div>
+                        <span class="text-[10px] text-secondary uppercase tracking-[0.2em] block mb-1 font-bold">Social Action</span>
+                        <h2 class="text-2xl font-bold text-white">Active Communities</h2>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- DELHI Climate -->
+                    <div class="glass-card rounded-[2rem] p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10">
+                                <span class="material-symbols-outlined text-[#22C55E]" style="font-variation-settings: 'FILL' 1;">eco</span>
+                            </div>
+                            <span class="text-[10px] bg-white/10 text-white/60 px-3 py-1 rounded-full border border-white/5 font-bold">1.2k Active</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Climate Action Delhi</h3>
+                        <p class="text-sm text-on-surface-variant mb-6">Coordinating local ecological restoration and urban heat reduction policies.</p>
+                        <div class="flex gap-3">
+                            <button class="flex-1 glass-surface text-white py-3.5 rounded-full text-[11px] tracking-wider uppercase font-bold" onclick="showToast('Delhi group joined!')">Join</button>
+                            <button class="flex-1 bg-white text-black py-3.5 rounded-full text-[11px] tracking-wider uppercase font-bold hover:opacity-90" onclick="showToast('Delhi campaign started!')">Start Action</button>
+                        </div>
+                    </div>
+
+                    <!-- Tech Equity -->
+                    <div class="glass-card rounded-[2rem] p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10">
+                                <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">code</span>
+                            </div>
+                            <span class="text-[10px] bg-white/10 text-white/60 px-3 py-1 rounded-full border border-white/5 font-bold">840 Active</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Tech Equity</h3>
+                        <p class="text-sm text-on-surface-variant mb-6">Bridging the digital divide through open-source mentorship and hardware distribution.</p>
+                        <div class="flex gap-3">
+                            <button class="flex-1 glass-surface text-white py-3.5 rounded-full text-[11px] tracking-wider uppercase font-bold" onclick="showToast('Tech Equity joined!')">Join</button>
+                            <button class="flex-1 bg-white text-black py-3.5 rounded-full text-[11px] tracking-wider uppercase font-bold hover:opacity-90" onclick="showToast('Mentorship campaign started!')">Start Action</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 5: PROFILE & ACCOUNT ==================== -->
+    <div id="view-account" class="tab-content hidden">
+        <div class="fixed top-6 left-6 z-50 w-12 h-12 glass-surface rounded-full flex items-center justify-center cursor-pointer hover:bg-white/10 transition-all" onclick="toggleSettingsDrawer()">
+            <span class="material-symbols-outlined text-primary">more_vert</span>
+        </div>
+        <div class="fixed top-6 right-6 z-50 w-12 h-12 glass-surface rounded-full flex items-center justify-center cursor-pointer hover:bg-white/10 transition-all" onclick="showToast('No new notifications')">
+            <span class="material-symbols-outlined text-primary">notifications</span>
+        </div>
+
+        <main class="pt-28 px-gutter max-w-4xl mx-auto">
+            <section class="flex flex-col items-center mb-12 space-y-6">
+                <div class="relative">
+                    <div class="w-32 h-32 rounded-full border-2 border-primary-container p-1 overflow-hidden">
+                        <img alt="Profile Avatar" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHnVEL_78y7G9bCeGQRsFjzWTihqjQY1zlmhD3AK7YF4CmSP-5BTk-SvZ0lwSoAyOGmppqws7SMOeVj9pO9nWZOQ4v_RLb4oKWOCqFemLEVBvxujNT9MRFLskYakaYb001CjA9k9_A0tD9flKmM0sH_-GSh1JNAjSogryFCYDg8SaFytIFmckZ2Ine9U2g0ukszh2RPf3xckK094OWR2lP59reVLi5TZ3RzocsZtvNktSE3GxiycJqp5snVVWsokzvnSQcF6Wjquw">
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 bg-tertiary-container text-on-tertiary-fixed text-[10px] font-bold px-3 py-1 rounded-full tracking-tighter">
+                        ACTIVE
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="flex items-center justify-center gap-2 mb-1 cursor-pointer" onclick="navigateToView('subscription')">
+                        <span id="profile-tick-icon" class="material-symbols-outlined text-tertiary-fixed-dim text-xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        <h2 class="text-2xl font-bold text-white">Hrud Raj</h2>
+                    </div>
+                    <p class="text-[12px] text-on-surface-variant uppercase tracking-widest font-bold">Architectural Futurist</p>
+                </div>
+
+                <!-- Verification Promo Button -->
+                <button class="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 rounded-full border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wider hover:from-emerald-500/30" onclick="navigateToView('subscription')">
+                    <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    Get Premium Verification
+                </button>
+
+                <div class="flex items-center gap-8 py-2">
+                    <div class="text-center">
+                        <p class="text-primary font-bold text-lg">1.2k</p>
+                        <p class="text-on-surface-variant text-xs uppercase tracking-tighter font-medium">Followers</p>
+                    </div>
+                    <div class="w-px h-8 bg-outline-variant"></div>
+                    <div class="text-center">
+                        <p class="text-primary font-bold text-lg">482</p>
+                        <p class="text-on-surface-variant text-xs uppercase tracking-tighter font-medium">Following</p>
+                    </div>
+                    <div class="w-px h-8 bg-outline-variant"></div>
+                    <div class="text-center">
+                        <p class="text-primary font-bold text-lg">156</p>
+                        <p class="text-on-surface-variant text-xs uppercase tracking-tighter font-medium">Posts</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-6">
+                <div class="flex justify-between items-end border-b border-white/10 pb-4">
+                    <h3 class="text-xl font-bold">Activity</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                    <div class="md:col-span-4 glass-card rounded-2xl overflow-hidden group cursor-pointer relative h-64">
+                        <img alt="Recent Project" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgmP-9IlMcoFe0k2phI5l0L1Xe9CuzZKOmuwPf2wvXPGOrkEiZGRmDDuRvGrMviBmEYg5g29KvYLVFKOnNxByKUbrlI3pTVDy4xtg03vdngZBUiU9PItTxw0_zp0YGKnKbHmsrVH20TGL8-lCOtqyd3qAbhgh3E8JqLs02RYnJ6ajtulnL0LqEOVUVdXEVHMsoZ67YEvEvyRM2uR7IUBWt_CxeVdYOCFQqQI2m2U6vtNYTEM1WSI2bgglJHkpz9xeoBD40D41M1w0">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <span class="text-xs text-primary/70 uppercase font-semibold">Recent Upload</span>
+                            <h4 class="text-lg font-bold text-primary mt-1">Metropolitan Grid Study v.02</h4>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 glass-card rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <span class="material-symbols-outlined text-[#22C55E] mb-4" style="font-variation-settings: 'FILL' 1;">insights</span>
+                            <h4 class="text-lg font-bold">Engagement</h4>
+                            <p class="text-sm text-on-surface-variant mt-2">Your pulse increased by 4% this week.</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/5">
+                            <span class="text-2xl font-bold text-[#22C55E]">+14.2%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 6: SUBSCRIPTION ==================== -->
+    <div id="view-subscription" class="tab-content hidden">
+        <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-3 rounded-full mt-4 mx-container-margin bg-white/15 dark:bg-surface-dim/20 backdrop-blur-xl border border-white/10">
+            <button aria-label="Go back" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors active:scale-90 text-white" onclick="navigateToView('account')">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <span class="text-xl font-bold tracking-tighter text-white">Zen i</span>
+            <div class="w-10"></div>
+        </header>
+
+        <main class="w-full max-w-xl px-container-margin mt-32 mx-auto space-y-10">
+            <section class="text-center space-y-6">
+                <div class="relative inline-block">
+                    <div class="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
+                        <span class="material-symbols-outlined text-5xl text-white">verified_user</span>
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-8 h-8 bg-[#22C55E] rounded-full flex items-center justify-center border-2 border-[#131313] green-tick-glow">
+                        <span class="material-symbols-outlined text-white text-lg" style="font-variation-settings: 'FILL' 1;">check</span>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h1 class="text-2xl font-bold text-white tracking-tight">Get Your Signal Verified</h1>
+                    <p class="text-sm text-on-surface-variant">Elevate your presence with the Zen i Green Tick.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-6 py-3 bg-white/5 rounded-full border border-white/10">
+                    <span class="text-xs uppercase text-outline font-semibold">Premium Plan</span>
+                    <span class="w-1 h-1 rounded-full bg-outline"></span>
+                    <span class="text-lg font-bold text-white">Rs 25/month</span>
+                </div>
+            </section>
+
+            <section class="space-y-4">
+                <h2 class="text-xs text-outline px-2 uppercase tracking-widest font-bold">Select Payment Method</h2>
+                <div class="space-y-3">
+                    <!-- UPI -->
+                    <div class="glass-card p-5 rounded-lg flex items-center justify-between cursor-pointer border border-primary" data-payment="upi" onclick="selectPayment(this)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-white">account_balance_wallet</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">UPI</p>
+                                <p class="text-xs text-on-surface-variant">Google Pay, PhonePe, Paytm</p>
+                            </div>
+                        </div>
+                        <div class="radio-indicator w-6 h-6 rounded-full border-2 border-primary flex items-center justify-center">
+                            <div class="w-3 h-3 bg-primary rounded-full"></div>
+                        </div>
+                    </div>
+                    <!-- Card -->
+                    <div class="glass-card p-5 rounded-lg flex items-center justify-between cursor-pointer border border-white/10" data-payment="card" onclick="selectPayment(this)">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-white">credit_card</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Credit / Debit Card</p>
+                                <p class="text-xs text-on-surface-variant">Visa, Mastercard, Amex</p>
+                            </div>
+                        </div>
+                        <div class="radio-indicator w-6 h-6 rounded-full border-2 border-white/20 flex items-center justify-center">
+                            <div class="w-3 h-3 bg-transparent rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action footer for payment -->
+            <div class="pt-6">
+                <button class="w-full py-5 bg-white text-black font-bold rounded-full hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-3" onclick="confirmPayment()">
+                    Confirm &amp; Pay
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+                <p class="text-center mt-4 text-xs text-outline">Secure encrypted checkout by Zen i Systems</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== UNIFIED NAVIGATION CAPSULE ==================== -->
+    <nav id="bottom-navbar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3 py-2 nav-capsule rounded-full">
+        <button id="btn-news" class="flex items-center justify-center bg-primary text-on-primary rounded-full w-12 h-12 shadow-lg transition-all" onclick="navigateToTab('news')">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">newspaper</span>
+        </button>
+        <button id="btn-create" class="flex items-center justify-center text-on-surface-variant/70 w-12 h-12 rounded-full hover:bg-white/5 transition-all" onclick="navigateToTab('create')">
+            <span class="material-symbols-outlined">add_circle</span>
+        </button>
+        <button id="btn-search" class="flex items-center justify-center text-on-surface-variant/70 w-12 h-12 rounded-full hover:bg-white/5 transition-all" onclick="navigateToTab('search')">
+            <span class="material-symbols-outlined">search</span>
+        </button>
+        <button id="btn-community" class="flex items-center justify-center text-on-surface-variant/70 w-12 h-12 rounded-full hover:bg-white/5 transition-all" onclick="navigateToTab('community')">
+            <span class="material-symbols-outlined">group</span>
+        </button>
+        <button id="btn-account" class="flex items-center justify-center text-on-surface-variant/70 w-12 h-12 rounded-full hover:bg-white/5 transition-all" onclick="navigateToTab('account')">
+            <span class="material-symbols-outlined">person</span>
+        </button>
+    </nav>
+
+    <!-- Settings Drawer modal -->
+    <div id="settings-drawer" class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm hidden transition-opacity duration-300" onclick="toggleSettingsDrawer()">
+        <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass-card rounded-t-3xl p-6 space-y-4 transition-transform duration-300 translate-y-full" onclick="event.stopPropagation()">
+            <div class="w-12 h-1 bg-white/20 rounded-full mx-auto mb-2"></div>
+            <h3 class="text-lg font-bold text-white text-center">Settings</h3>
+            <div class="space-y-1">
+                <button class="w-full p-4 hover:bg-white/5 rounded-xl flex items-center gap-3 text-white text-sm" onclick="navigateToView('subscription'); toggleSettingsDrawer();">
+                    <span class="material-symbols-outlined">verified</span>
+                    Premium Verification
+                </button>
+                <button class="w-full p-4 hover:bg-white/5 rounded-xl flex items-center gap-3 text-white text-sm" onclick="showToast('Account Settings')">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    Account settings
+                </button>
+                <button class="w-full p-4 hover:bg-white/5 rounded-xl flex items-center gap-3 text-red-400 text-sm" onclick="showToast('Logged out')">
+                    <span class="material-symbols-outlined">logout</span>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Toast message -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[110] glass-card px-6 py-3 rounded-full text-sm text-white shadow-2xl opacity-0 scale-90 pointer-events-none transition-all duration-300"></div>
+
+    <!-- ==================== LOGIC AND ROUTING ==================== -->
+    <script>
+        const views = ['news', 'create', 'search', 'community', 'account', 'subscription'];
+        let activeTab = 'news';
+
+        function navigateToTab(tabId) {
+            activeTab = tabId;
+            views.forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (v === tabId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // Update bottom navbar buttons
+            const navBtnIds = ['news', 'create', 'search', 'community', 'account'];
+            navBtnIds.forEach(id => {
+                const btn = document.getElementById('btn-' + id);
+                if (id === tabId) {
+                    btn.className = "flex items-center justify-center bg-primary text-on-primary rounded-full w-12 h-12 shadow-lg transition-all";
+                    const span = btn.querySelector('span');
+                    if (span) span.style.fontVariationSettings = "'FILL' 1";
+                } else {
+                    btn.className = "flex items-center justify-center text-on-surface-variant/70 w-12 h-12 rounded-full hover:bg-white/5 transition-all";
+                    const span = btn.querySelector('span');
+                    if (span) span.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+
+            // Show navbar (it might be hidden on secondary screens)
+            document.getElementById('bottom-navbar').classList.remove('hidden');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToView(viewId) {
+            views.forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (v === viewId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            // If it's a sub-view (like subscription), hide the bottom navbar
+            if (viewId === 'subscription') {
+                document.getElementById('bottom-navbar').classList.add('hidden');
+            } else {
+                document.getElementById('bottom-navbar').classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Tag toggling
+        function toggleTag(el) {
+            el.classList.toggle('border-primary');
+            el.classList.toggle('bg-white/10');
+        }
+
+        // Post simulation
+        function publishPost() {
+            const textVal = document.getElementById('create-post-text').value;
+            if (!textVal.trim()) {
+                showToast("Please write something first.");
+                return;
+            }
+            showToast("Successfully posted to feed!");
+            document.getElementById('create-post-text').value = '';
+            
+            // Navigate back to News tab
+            navigateToTab('news');
+        }
+
+        // Payment selections
+        function selectPayment(element) {
+            document.querySelectorAll('[data-payment]').forEach(card => {
+                card.classList.remove('border-primary');
+                card.classList.add('border-white/10');
+                const indicator = card.querySelector('.radio-indicator');
+                indicator.classList.remove('border-primary');
+                indicator.classList.add('border-white/20');
+                indicator.querySelector('div').classList.replace('bg-primary', 'bg-transparent');
+            });
+
+            element.classList.add('border-primary');
+            element.classList.remove('border-white/10');
+            const indicator = element.querySelector('.radio-indicator');
+            indicator.classList.add('border-primary');
+            indicator.classList.remove('border-white/20');
+            indicator.querySelector('div').classList.replace('bg-transparent', 'bg-primary');
+        }
+
+        // Confirm verification payment
+        function confirmPayment() {
+            showToast("Processing payment...");
+            setTimeout(() => {
+                showToast("Zen i Premium Verification Activated!");
+                
+                // Show green checkmark as filled green
+                const tick = document.getElementById('profile-tick-icon');
+                if (tick) {
+                    tick.classList.add('text-[#22C55E]');
+                    tick.classList.remove('text-tertiary-fixed-dim');
+                }
+
+                // Return to account
+                navigateToView('account');
+            }, 1500);
+        }
+
+        // Drawer
+        function toggleSettingsDrawer() {
+            const drawer = document.getElementById('settings-drawer');
+            const inner = drawer.querySelector('.glass-card');
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                setTimeout(() => {
+                    inner.classList.remove('translate-y-full');
+                }, 10);
+            } else {
+                inner.classList.add('translate-y-full');
+                setTimeout(() => {
+                    drawer.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Toast controller
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.remove('opacity-0', 'scale-90');
+            toast.classList.add('opacity-100', 'scale-100');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-90');
+                toast.classList.remove('opacity-100', 'scale-100');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

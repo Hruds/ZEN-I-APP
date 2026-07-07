@@ -1,0 +1,6 @@
+{
+  "appId": "com.zeni.app",
+  "appName": "Zen i",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
